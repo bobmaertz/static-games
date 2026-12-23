@@ -164,3 +164,33 @@ test('a name in the link is shown only as plain text', async ({ page }) => {
   await expect(page.locator('#msg')).toContainText('bAlb, the town');
   expect(await page.locator('#msg *').count()).toBe(0);
 });
+
+test('two thumbs, a double tap or a missed tap never zoom the page', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(() => ({
+    open: ['gesturestart', 'gesturechange', 'dblclick'].filter((t) => document.querySelector('#a').dispatchEvent(new Event(t, { bubbles: true, cancelable: true }))),
+    zoomable: [...document.querySelectorAll('body, body *:not(script):not(style)')].filter((e) => !['none', 'pan-y'].includes(getComputedStyle(e).touchAction)).map((e) => e.id || e.tagName),
+    meta: document.querySelector('meta[name=viewport]').content,
+    swallowed: ['#ctl', '#scr', '#pad', '#a', '#mute', '#card'].map((q) => !document.querySelector(q).dispatchEvent(new Event('touchstart', { bubbles: true, cancelable: true }))),
+  }));
+  expect(r.open).toEqual([]);
+  expect(r.zoomable).toEqual([]);
+  expect(r.meta).toContain('user-scalable=no');
+  expect(r.swallowed).toEqual([true, true, true, true, false, false]);
+});
+
+test('real touches work: tap the screen, the card, the buttons and the pad', async ({ browser }) => {
+  const page = await (await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 720 } })).newPage();
+  await boot(page);
+  await page.tap('#scr');
+  expect(await mode(page)).toBe('intro');
+  await page.tap('#card');
+  expect(await mode(page)).toBe('walk');
+  await page.tap('#b');
+  expect(await mode(page)).toBe('bag');
+  await page.tap('#a');
+  expect(await mode(page)).toBe('walk');
+  await page.tap('#mute');
+  await expect(page.locator('#mute')).toHaveText('Sound off');
+  await page.context().close();
+});
