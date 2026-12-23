@@ -46,7 +46,10 @@ jobs:
         run: echo "::warning::Not deployed. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to this repo's Actions secrets."
       - name: Deploy to Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        shell: bash # turns on pipefail, so a failed deploy still fails the job
         run: |
+          # These logs are public, and Wrangler prints the account name, which can be an email address.
+          hide() { sed -uE 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/[email hidden]/g'; }
           # First run creates the project; later runs find it already there.
-          npx --yes "$WRANGLER" pages project create static-games --production-branch=main || true
-          npx --yes "$WRANGLER" pages deploy dist --project-name=static-games --branch=main
+          npx --yes "$WRANGLER" pages project create static-games --production-branch=main 2>&1 | hide || true
+          npx --yes "$WRANGLER" pages deploy dist --project-name=static-games --branch=main 2>&1 | hide
