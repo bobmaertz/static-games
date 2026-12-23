@@ -239,3 +239,21 @@ test('everyone facing left is an exact mirror of facing right', async ({ page })
   });
   expect(wrong).toEqual([]);
 });
+
+test('two thumbs or a double tap never zoom the page', async ({ page }) => {
+  await start(page);
+  await page.click('#listB');
+  const r = await page.evaluate(() => ({
+    // iPhone Safari zooms through these events, whatever the viewport tag says.
+    open: ['gesturestart', 'gesturechange', 'dblclick'].filter((t) => document.querySelector('#bA').dispatchEvent(new Event(t, { bubbles: true, cancelable: true }))),
+    zoomable: [...document.querySelectorAll('body, body *:not(script):not(style)')].filter((e) => !['none', 'pan-y'].includes(getComputedStyle(e).touchAction)).map((e) => e.id || e.tagName),
+    meta: document.querySelector('meta[name=viewport]').content,
+  }));
+  expect(r.open).toEqual([]);
+  expect(r.zoomable).toEqual([]);
+  expect(r.meta).toContain('user-scalable=no');
+
+  // A tap that misses the buttons is swallowed; taps on menus still work normally.
+  const swallowed = await page.evaluate(() => ['#pad', '#stage', '#bA', '#cl', '#listB'].map((q) => !document.querySelector(q).dispatchEvent(new Event('touchstart', { bubbles: true, cancelable: true }))));
+  expect(swallowed).toEqual([true, true, true, false, false]);
+});
