@@ -1,6 +1,101 @@
 <!DOCTYPE html>
 <!-- Second Pressing. Copyright (c) 2026 Bob Maertz. All rights reserved. See LICENSE in this folder.
-     Font: Pixelify Sans, copyright 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1 (openfontlicense.org). -->
+     The music, art, names and words were made for this game; no samples, recordings or outside images are used.
+
+     The embedded font, Pixelify Sans, is not covered by the notice above. Its own license:
+
+Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -78,11 +173,11 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 /* ---------- Records: every tune is original. Digits are scale steps (a=10, b=11), - holds, . rests ---------- */
 const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],PEN=[0,2,4,7,9];
 const TR=[
-{t:'Night Bus Home',by:'The Last Stops',shop:'Terminus Records',bpm:104,root:57,sc:MIN,wave:'square',pal:['#1c1f4a','#6a4fd0','#ffd86b','#f4f0ff'],ch:[0,5,3,4],bass:'r.r.r.r.r.r.o.r.',dr:'K.H.S.H.K.K.S.H.',
+{t:'Night Bus Home',by:'The Last Stops',shop:'Last Bus Vinyl',bpm:104,root:57,sc:MIN,wave:'square',pal:['#1c1f4a','#6a4fd0','#ffd86b','#f4f0ff'],ch:[0,5,3,4],bass:'r.r.r.r.r.r.o.r.',dr:'K.H.S.H.K.K.S.H.',
  A:'4.4.7---6.4.2--- 3.3.5---4.2.0--- 4.4.7---8.7.6--- 5-6-4-----2-1---',B:'9---8-7-6---7--- 8---7-5-3------- 7---6-5-4---2--- 4-------6-------'},
 {t:'Salt Air',by:'Marla Quay',shop:'Driftwood Discs',bpm:138,root:60,sc:MAJ,wave:'sawtooth',pal:['#ff9d5c','#1f9fb0','#fff0c8','#e2483a'],ch:[0,3,5,4],bass:'r...f...r...f.o.',dr:'K.H.S.HHK.K.S.H.',
  A:'4-4.5.7-.5.4.2-- 0-0.2.4-.2.4.5-- 7-7.9.7-.5.4.2-- 1-2-4-1-0-------',B:'9.9.7.9.b---9--- 8.8.7.5.4------- 7.7.5.7.9---7--- 5-4-2-1-0-------'},
-{t:'Basement Weather',by:'Dub Cellar',shop:'Low End Theory of Moss',bpm:78,root:57,sc:MIN,wave:'triangle',pal:['#173a2c','#58a65c','#e9d36a','#0d1f1a'],ch:[0,0,3,4],bass:'r..r....r.f.o...',dr:'H.H.K.H.H.H.S.HH',
+{t:'Basement Weather',by:'Dub Cellar',shop:'The Mossy Crate',bpm:78,root:57,sc:MIN,wave:'triangle',pal:['#173a2c','#58a65c','#e9d36a','#0d1f1a'],ch:[0,0,3,4],bass:'r..r....r.f.o...',dr:'H.H.K.H.H.H.S.HH',
  A:'0.....2.4---..2. 3.....2.0------- 0.....4.6---..4. 5...4...2-------',B:'7---..6.4---.... 5---..4.2---.... 3---..4.5-4-2--- 1-------0-------'},
 {t:'Sunday Shoes',by:'Hal Plum & the Pits',shop:'Plum Groove',bpm:96,root:55,sc:MAJ,wave:'square',pal:['#f3c2b0','#7a2748','#fff3df','#d9573f'],ch:[0,3,5,4],bass:'r..rr...f..ff.o.',dr:'K.HHS.H.K.KHS.H.',
  A:'2-4-5-4-2---0--- 3-5-7-5-4------- 9-7-5-4-5-7-4--- 3-2-1---0-------',B:'7-----5-7---9--- 8-----7-5------- 4-5-7-9-7---5--- 4---1---0-------'},

@@ -224,3 +224,11 @@ test('one tap starts real sound, even with an iPhone on silent, and Mute stops i
   await expect.poll(() => page.evaluate(() => loud())).toBeGreaterThan(0.02);
   await page.context().close();
 });
+
+test('the page carries the copyright line and the full font license', async ({ request }) => {
+  const html = await (await request.get('/second-pressing/')).text();
+  expect(html).toContain('Copyright (c) 2026 Bob Maertz');
+  expect(html).toContain('Copyright 2021 The Pixelify Sans Project Authors');
+  expect(html).toContain('SIL OPEN FONT LICENSE Version 1.1');
+  expect(html).toContain('OTHER DEALINGS IN THE FONT SOFTWARE');
+});
