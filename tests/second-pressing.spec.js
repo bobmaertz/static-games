@@ -98,6 +98,18 @@ test('walks with the keyboard and the pad', async ({ page }) => {
   await page.mouse.up();
 });
 
+test('a direction pressed right after closing a message is not ignored', async ({ page }) => {
+  await boot(page);
+  await page.keyboard.press('z');
+  // Both presses land before the next frame is drawn.
+  const from = await page.evaluate(() => {
+    const key = (type, code) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+    key('keydown', 'KeyZ'); key('keyup', 'KeyZ'); key('keydown', 'ArrowRight');
+    return gameDebug.me.x;
+  });
+  await expect.poll(() => page.evaluate(() => gameDebug.me.x)).toBeGreaterThan(from + 25);
+});
+
 test('all six records can be found, the brother had each one first, and progress is saved', async ({ page }) => {
   test.setTimeout(90_000);
   await boot(page, '#Sam+Alex');

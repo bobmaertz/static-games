@@ -416,7 +416,7 @@ function draw(){
  if(mode==='end'){R(x,'#ffb347',0,0,W,H);for(let i=0;i<6;i++)sleeve(12+i%3*58,30+(i/3|0)*58,52,i,TR[i].pal);say((N||'You')+' found all six records! Second.\n'+Cap(RVs())+' collection is complete, and due back Sunday. Press A for the full results.')}}
 
 /* ---------- input ---------- */
-const hold=(k,on)=>{if(on){if(held[k])return;held[k]=1;if(V[k])last.push(k);press(k)}else{held[k]=0;last=last.filter(q=>q!==k)}};
+const hold=(k,on)=>{if(on){if(held[k])return;held[k]=1;if(V[k]){last.push(k);lock=false}press(k)}else{held[k]=0;last=last.filter(q=>q!==k)}};
 const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',KeyZ:'a',Enter:'a',Space:'a',KeyX:'b',Escape:'b',Backspace:'b'};
 addEventListener('keydown',e=>{const k=KM[e.code];if(!k||e.metaKey||e.ctrlKey||(e.target.closest?.('header')&&(k==='a')))return;e.preventDefault();hold(k,1)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)hold(k,0)});
