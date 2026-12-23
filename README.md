@@ -5,6 +5,7 @@ The games at **https://games.bobmaertz.com**. **Everything merged to `main` here
 | Game | What it is |
 | --- | --- |
 | [`queen-city-christmas/`](queen-city-christmas/) | An 8-bit holiday adventure RPG from the airport to Covington Yard: eight neighborhoods, buildings you can walk into, a free streetcar, seven side quests and a hand of Shanghai Rum. Its places, people and words are plain data in the first script block. |
+| [`second-pressing/`](second-pressing/) | An 8-bit record hunt in six levels: follow the music, search the houses, find the hidden shop and match the hummed tune. Add the player and the brother who beat them to the link to personalize it, as in `/second-pressing/#Sam+Alex`; names never go in the repo. Levels and tunes are plain data at the top of the script. |
 
 ## Play and test
 
