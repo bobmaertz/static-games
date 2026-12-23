@@ -27,4 +27,14 @@ for (const game of games) {
     await page.waitForTimeout(800);
     expect(outside).toEqual([]);
   });
+
+  test(`${game} carries its copyright line and the full license of its font`, async ({ request }) => {
+    const html = await (await request.get(`/${game}/`)).text();
+    expect(html).toContain('2026 Bob Maertz');
+    if (html.includes('@font-face')) {
+      expect(html).toContain('Copyright 2021 The Pixelify Sans Project Authors');
+      expect(html).toContain('SIL OPEN FONT LICENSE Version 1.1');
+      expect(html).toContain('OTHER DEALINGS IN THE FONT SOFTWARE');
+    }
+  });
 }
