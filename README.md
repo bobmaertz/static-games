@@ -4,7 +4,7 @@ The games at **https://games.bobmaertz.com**. **Everything merged to `main` here
 
 | Game | What it is |
 | --- | --- |
-| [`queen-city-christmas/`](queen-city-christmas/) | An 8-bit holiday adventure RPG from the airport to Covington Yard: eight neighborhoods, a free streetcar, six side quests and a hand of Shanghai Rum. Its places, people and words are plain data in the first script block. |
+| [`queen-city-christmas/`](queen-city-christmas/) | An 8-bit holiday adventure RPG from the airport to Covington Yard: eight neighborhoods, buildings you can walk into, a free streetcar, six side quests and a hand of Shanghai Rum. Its places, people and words are plain data in the first script block. |
 
 ## Play and test
 
