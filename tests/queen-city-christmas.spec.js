@@ -67,7 +67,7 @@ test('every place is reachable and the city data is consistent', async ({ page }
       }
       for (const n in seen) if (!seen[n]) out.push(`${V.n}: cannot reach ${n}`);
       if (!open.has(V.sc[0] + ',' + V.sc[1])) out.push(`${V.n}: hot sauce blocked`);
-      used['s' + i] = 1;
+      used['s' + i] = used['n' + i] = 1;
       V.b.forEach((b) => {
         if (b.t && b.t.length * 4 + 5 > b.r[2] * 16) out.push(`${V.n}: sign too wide, ${b.t}`);
         for (const c of b.t || '') if (c !== ' ' && !D.FT[c]) out.push(`no letter for ${c}`);
@@ -148,6 +148,12 @@ test('every stamp can be earned', async ({ page }) => {
     await page.evaluate((i) => { gameDebug.S.lv = i; gameDebug.S.max = 5; gameDebug.load(i); }, lv);
     const ids = await page.evaluate(() => gameDebug.L.b.filter((b) => b.a1[0] === 'st').map((b) => b.a1[2]));
     for (const id of ids) await visit(page, `(t) => t.door && t.door.a1[2] === '${id}'`);
+    await page.evaluate(() => { const D = gameDebug; D.S.party = []; D.me.x = D.snack.x; D.me.y = D.snack.y; });
+    await page.waitForTimeout(150);
+    expect(await page.evaluate((i) => gameDebug.S.st['n' + i], lv), 'only a beagle finds snacks').toBeFalsy();
+    await page.evaluate(() => { gameDebug.S.party = ['b1']; });
+    await expect.poll(() => page.evaluate((i) => gameDebug.S.st['n' + i], lv)).toBe(1);
+    await settle(page);
     await page.evaluate(() => { const D = gameDebug; D.me.x = D.sauce.x; D.me.y = D.sauce.y; });
     await expect.poll(() => page.evaluate((i) => gameDebug.S.st['s' + i], lv)).toBe(1);
     await settle(page);
@@ -216,4 +222,20 @@ test('walking up to a door goes in, and walking down over the mat comes out', as
   await expect.poll(() => page.evaluate(() => !!gameDebug.room)).toBe(false);
   await page.keyboard.up('ArrowDown');
   expect(await page.evaluate(() => gameDebug.L.n)).toBe('CVG Airport');
+});
+
+test('everyone facing left is an exact mirror of facing right', async ({ page }) => {
+  await boot(page);
+  const wrong = await page.evaluate(() => {
+    const D = gameDebug, out = [];
+    const px = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return (x, y) => [0, 1, 2, 3].map((k) => d[(y * c.width + x) * 4 + k]) + ''; };
+    for (const c of D.CAST0) for (const f of [0, 1]) {
+      const isDog = 'dp'.includes(c.k), r = isDog ? D.dog(c, 0, f, 0) : D.human(c, 3, f), l = isDog ? D.dog(c, 1, f, 0) : D.human(c, 2, f), R = px(r), L = px(l);
+      let bad = 0;
+      for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (R(x, y) !== L(r.width - 1 - x, y)) bad++;
+      if (bad) out.push(`${c.n}: ${bad} pixels`);
+    }
+    return out;
+  });
+  expect(wrong).toEqual([]);
 });

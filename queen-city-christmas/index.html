@@ -101,7 +101,7 @@ const CAST0=[
  {id:'santa',n:'Santa',h:'#fff',c:'#c21f2f',s:'#f6cdaa',hat:'santa',k:'S',say:'Real beard, real belly, real boots. No, I am not one of the helpers. Lead the way, I have cards to deal.'},
  {id:'kid',n:'The Snowball Kid',h:'#c98f45',c:'#ffc83d',s:'#f6cdaa',hat:'santa',k:'k',say:'I throw SNOWBALLS!'},
  {id:'baby',n:'The Sled Baby',h:'#d9a55c',c:'#7cc4ea',s:'#f9d6b8',hat:'beanie',hc:'#fff',k:'b',say:'Ba! (The sled is ready to roll.)'},
- {id:'b1',n:'The Beagle',c:'#1d1a1c',k:'d',say:'Aroooo! (I can smell coins from here.)'},
+ {id:'b1',n:'The Beagle',c:'#1d1a1c',k:'d',say:'Aroooo! (I smell a snack. Somebody dropped a snack. Follow my nose!)'},
  {id:'b2',n:'The Other Beagle',c:'#7a4a24',k:'d',say:'Arf! (Whatever that one said.)'},
  {id:'ptr',n:'The Pointer',c:'#5b3322',k:'p',say:'The pointer goes perfectly still, one paw up. She will point at whatever is buried nearby!'}];
 /* Side quests: finish one and keep its reward */
@@ -111,6 +111,7 @@ const QUEST={
  eat:{n:'Eat the city',r:'Well fed and faster on your feet.',i:{chi:'Chili parlor',wur:'Market bratwurst',eag:'The Eagle',col:'Colette',waf:'Findlay waffle',ott:'Otto\'s',wun:'Wunderbar',piz:'Pizza at Covington Yard'}},
  mkt:{n:'Market days',r:'Every coin counts double.',i:{mch:'Christkindlmarkt',mfi:'Findlay Market',mno:'Northside Farmers Market'}},
  uni:{n:'Campus tour',r:'You are now smart enough to sniff out buried things.',i:{uuc:'University of Cincinnati',uxu:'Xavier University',unk:'Northern Kentucky University'}},
+ sna:{n:'Beagle snack hunt',r:'Power-ups last twice as long.',i:{n0:'Runway pretzel',n1:'Tailgate brat',n2:'Runaway cheese coney',n3:'Half a cherry pie',n4:'Goetta slider',n5:'Perfect pizza crust',n6:'Halftime nachos',n7:'Honey biscuit'}},
  hot:{n:'Hot sauce hunt',r:'Your snowballs are on fire.',i:{s0:'Runway Burn',s1:'Riverboat Red',s2:'Two-Way Trouble',s3:'Lager Tunnel Habanero',s4:'Goetta Go Faster',s6:'Penalty Kick',s7:'Seven Hills Scorcher',s5:'Blue Bridge Blaze',sy:'The Yard Reserve'}}};
 /* Travel map. need: how far the main story must be. */
 const STOPS=[
@@ -216,7 +217,7 @@ let CAST=[];const cast=()=>CAST=CAST0.map(c=>({...c,...(S.looks[c.id]||{})})),wh
 /* ---------- sprites ---------- */
 const SP={};
 function spr(key,w,h,fn,line=1){if(SP[key])return SP[key];const o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d',{willReadFrequently:true});fn(c);
- if(line){const d=c.getImageData(0,0,w,h),a=d.data,q=[],on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&a[(y*w+x)*4+3]>40;
+ if(line){c.setTransform(1,0,0,1,0,0);const d=c.getImageData(0,0,w,h),a=d.data,q=[],on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&a[(y*w+x)*4+3]>40;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!on(x,y)&&(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)))q.push([x,y]);q.forEach(([x,y])=>R(c,INK,x,y))}
  return SP[key]=o}
 function human(L,d,f){return spr(['h',L.h,L.c,L.s,L.hat,L.hc,L.k,L.long,L.beard,L.gl,L.apron,d,f]+'',18,26,c=>{
@@ -333,9 +334,9 @@ function bld(c,b,L){let[x,y,w,h]=b.r.map(v=>v*T);const C=b.c,k=b.k||'shop',W=w,d
 /* ---------- neighborhoods ---------- */
 /* ---------- level build ---------- */
 const COL={s:'#dbe8f5',b:'#b98a72',r:'#565a6e',w:'#2f5f96',t:'#7b8496',g:'#b9b3bd',d:'#8a93a8',k:'#565a6e',i:'#bfe3f5'};
-let L=null,sauce=null,slide=[0,0],ride=null,me,hist,npc,piles,coins,pows,bugs,balls,fx=[],frame=0,cam={x:0,y:0},pow={k:'',t:0},hurt=0,near=null,snow=[],W=184,H=200,mode='title',busy=false;
+let L=null,sauce=null,snack=null,slide=[0,0],ride=null,me,hist,npc,piles,coins,pows,bugs,balls,fx=[],frame=0,cam={x:0,y:0},pow={k:'',t:0},hurt=0,near=null,snow=[],W=184,H=200,mode='title',busy=false;
 const solid=(tx,ty)=>tx<0||ty<0||tx>=L.w||ty>=L.h||L.sol[ty*L.w+tx];
-const lead=()=>who(S.lead);
+const lead=()=>who(S.lead),beagle=()=>['b1','b2'].find(with_);
 function reach(){const seen=new Uint8Array(L.w*L.h),q=[L.start],o=[];seen[L.start[1]*L.w+L.start[0]]=1;while(q.length){const[x,y]=q.pop();o.push([x,y]);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(!solid(X,Y)&&!seen[Y*L.w+X]){seen[Y*L.w+X]=1;q.push([X,Y])}}}return o}
 function load(i){room=null;const D=LV[i];L={...D,sol:new Uint8Array(D.w*D.h),bulbs:[],glow:[]};const til=Array(D.w*D.h).fill(D.base);
  D.f.forEach(([t,x,y,w,h])=>{for(let b=y;b<y+h&&b<D.h;b++)for(let a=x;a<x+w&&a<D.w;a++)til[b*D.w+a]=t});L.til=til;
@@ -365,6 +366,7 @@ function load(i){room=null;const D=LV[i];L={...D,sol:new Uint8Array(D.w*D.h),bul
  pows=D.pw.map(p=>({k:p[0],...P(p[1],p[2]),on:1}));
  const far=free.filter(p=>Math.hypot(p[0]-L.start[0],p[1]-L.start[1])>5);bugs=[];for(let j=0;j<D.bugs;j++){const p=pick(far);bugs.push({x:p[0]*T+8,y:p[1]*T+12,vx:0,vy:0,m:0,t:0})}
  sauce=D.sc&&!S.st['s'+i]?{x:D.sc[0]*T+8,y:D.sc[1]*T+13}:null;if(sauce)bugs.push({x:sauce.x,y:sauce.y,vx:0,vy:0,m:0,t:60});slide=[0,0];
+ snack=null;if(!S.st['n'+i]){const p=pick(far.filter(([x,y])=>!npc.some(n=>Math.hypot(n.x-x*T-8,n.y-y*T-13)<26)&&!piles.some(q=>Math.hypot(q.x-x*T-8,q.y-y*T-13)<26)));snack={x:p[0]*T+8,y:p[1]*T+12}}
  balls=[];fx=[];pow={k:'',t:0};hurt=0;hud();song(D.song);
 }
 /* ---------- indoors ---------- */
@@ -408,8 +410,8 @@ function enter(b){const th=kind(b),D=ROOM[th],o=document.createElement('canvas')
  R(c,'#3b2a3a',0,0,5,RH*T);R(c,'#3b2a3a',W2-5,0,5,RH*T);for(const x of[5,W2-T])R(c,'rgba(0,0,0,.12)',x,2*T,11,RH*T);
  R(c,'#3b2a3a',0,9*T+4,5*T,12);R(c,'#3b2a3a',6*T,9*T+4,5*T,12);R(c,'#7d1020',5*T,8*T+10,T,22);R(c,'#ffc83d',5*T+2,8*T+12,12,1);R(c,'#ffc83d',5*T+2,9*T+12,12,1);
  r.map=o;r.props=D.p.map(([k,x,y])=>{const q=PR[k];wall(x,y,q[0],1);if(q[5])r.glow.push([(x+q[0]/2)*T,(y+1)*T-10,40]);return{k,x:x*T+q[0]*8-(q[2]>>1),y:(y+1)*T}});
- room={b,out:{L,npc,piles,coins,pows,bugs,sauce,x:(b.r[0]+(b.r[2]>>1))*T+8,y:(b.r[1]+b.r[3])*T+12}};
- const O=L;L={...O,...r,n:called(b),b:[],ex:null,tab:null,dark:0,p:[]};npc=[];piles=[];coins=[];pows=[];bugs=[];balls=[];fx=[];sauce=null;slide=[0,0];
+ room={b,out:{L,npc,piles,coins,pows,bugs,sauce,snack,x:(b.r[0]+(b.r[2]>>1))*T+8,y:(b.r[1]+b.r[3])*T+12}};
+ const O=L;L={...O,...r,n:called(b),b:[],ex:null,tab:null,dark:0,p:[]};npc=[];piles=[];coins=[];pows=[];bugs=[];balls=[];fx=[];sauce=null;snack=null;slide=[0,0];
  const K=b.a1[0],P=(x,y)=>({x:x*T+8,y:y*T+13}),seed=b.r[0]*3+b.r[1];
  npc.push({...P(...D.at),L:K==='item'?O.item[1]:K==='buy'?SELLER:K==='pow'?SERVER[seed%3]:b.a1.find(q=>q&&q.h),d:0,keep:b});
  const spots=(D.folk||[[3,6],[7,5],[6,7],[2,8]]).filter(([x,y])=>!r.sol[y*RW+x]&&!(x===D.at[0]&&Math.abs(y-D.at[1])<2));
@@ -418,7 +420,7 @@ function enter(b){const th=kind(b),D=ROOM[th],o=document.createElement('canvas')
  me={x:5*T+8,y:8*T+12,d:1,fl:me.fl,w:0};hist=Array(260).fill(0).map((_,i)=>({...me,y:me.y+Math.min(10,i/12)}));noise(.05);beep(330,.06);beep(494,.08,.07);hud()}
 const SELLER=N('#7a4a24','#1f8a70',{apron:1,long:1}),SERVER=[N('#3b2418','#7d1020',{apron:1}),N('#e0b04c','#2f5fb3',{apron:1,long:1}),N('#1d1a1c','#e07b1f',{apron:1,...DK})];
 const FOLK=[N('#b5452c','#2f5fb3',{beard:1}),N('#d9d2c4','#7b3fa0',{gl:1}),N('#1d1a1c','#e9b949',{...DK,long:1}),N('#3b2418','#c3202e',{hat:'beanie',hc:'#fff',...TN}),N('#c98f45','#1f8a70',{long:1}),N('#b9b4ae','#e07b1f',{hat:'santa',gl:1}),N('#5a3a22','#7cc4ea',{hat:'muffs',hc:'#c3202e'})];
-function outside(){const o=room.out;room=null;({L,npc,piles,coins,pows,bugs,sauce}=o);balls=[];fx=[];near=null;slide=[0,0];me={x:o.x,y:o.y,d:0,fl:me.fl,w:0};hist=Array(260).fill(0).map(()=>({...me}));noise(.05);beep(494,.06);beep(330,.08,.07);hud()}
+function outside(){const o=room.out;room=null;({L,npc,piles,coins,pows,bugs,sauce,snack}=o);balls=[];fx=[];near=null;slide=[0,0];me={x:o.x,y:o.y,d:0,fl:me.fl,w:0};hist=Array(260).fill(0).map(()=>({...me}));noise(.05);beep(494,.06);beep(330,.08,.07);hud()}
 function hud(){const p=mode==='play';$('where').textContent=p?L.n:'A Queen City Christmas';$('coins').hidden=$('listB').hidden=!p;$('coins').textContent=S.coins;$('gc').textContent=p&&!L.g?'':p?G().filter(Boolean).length+'/3':''}
 let tt;const toast=s=>{const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)};
 /* ---------- talk ---------- */
@@ -430,7 +432,7 @@ $('dlg').onclick=()=>next&&next();
 const say=async(l,n,t)=>{for(const p of t.split('\n'))await box(l,n,p)};
 async function got(i){G()[i]=1;const n=L.g[i][0];S.bag.push(n);fan();for(let k=0;k<18;k++)fx.push({x:me.x,y:me.y-16,vx:Math.random()*2-1,vy:-Math.random()*2,t:40,c:pick(lights)});hud();save();await say(lead(),'','You got it: '+n+'!'+(G().every(Boolean)?'\n'+(S.lv<5?'That is the whole list. When everyone is with you, find '+(room?room.out.L:L).ex[3]+'.':'That is the whole list! Bring Santa to the long table in the Yard.'):''))}
 const DR={cheese:['Fancy cheese','You are speedy!'],wine:['Mulled wine','You are merry! Humbugs cheer up on contact.'],beer:['Christmas ale','Triple snowballs!']};
-function power(k){const q=lead().k;let n=DR[k][0];if(q==='k'||q==='b')n=k==='wine'?'Hot cocoa':k==='beer'?'Root beer':n;if(q==='d'||q==='p')n=k==='wine'?'Warm gravy':k==='beer'?'Bacon biscuit':n;pow={k,t:k==='cheese'?600:780};toast(n+'! '+DR[k][1]);[523,659,784,1046].forEach((f,i)=>beep(f,.09,i*.07))}
+function power(k){const q=lead().k;let n=DR[k][0];if(q==='k'||q==='b')n=k==='wine'?'Hot cocoa':k==='beer'?'Root beer':n;if(q==='d'||q==='p')n=k==='wine'?'Warm gravy':k==='beer'?'Bacon biscuit':n;pow={k,t:(k==='cheese'?600:780)*(perk('sna')?2:1)};toast(n+'! '+DR[k][1]);[523,659,784,1046].forEach((f,i)=>beep(f,.09,i*.07))}
 async function use(a){busy=true;try{
  if(a.pile){a.pile.on=false;noise(.15);for(let k=0;k<12;k++)fx.push({x:a.x,y:a.y-3,vx:Math.random()*2-1,vy:-Math.random()*1.6,t:26,c:'#fff'});if(a.pile.g)await got(1);else{for(let k=0;k<4;k++)coins.push({x:a.x+k*9-14,y:a.y-2});toast('Just coins. Keep digging!')}}
  else if(a.npc&&!a.npc.keep){const n=a.npc;const dx=me.x-n.x;n.d=Math.abs(dx)>9?(dx>0?3:2):me.y<n.y?1:0;
@@ -452,7 +454,7 @@ async function use(a){busy=true;try{
   else{if(full&&!L.side&&S.lv===S.max&&S.lv<5){await story(S.lv);S.max++;save();fan();await say(null,'','New stop open: '+STOPS[S.max].n+'!')}
    const to=await atlas(full);if(to!=null)await go(to)}}
  }finally{busy=false}}
-async function mark(q,id){if(S.st[id])return;S.st[id]=1;save();fan();for(let k=0;k<14;k++)fx.push({x:me.x,y:me.y-16,vx:Math.random()*2-1,vy:-Math.random()*2,t:40,c:pick(lights)});const Q=QUEST[q];toast(Q.n+' '+cnt(q)+'/'+Object.keys(Q.i).length+': '+Q.i[id]);if(perk(q))await say(lead(),'',Q.n+' complete!\n'+Q.r)}
+async function mark(q,id){if(S.st[id])return;S.st[id]=1;save();fan();for(let k=0;k<14;k++)fx.push({x:me.x,y:me.y-16,vx:Math.random()*2-1,vy:-Math.random()*2,t:40,c:pick(lights)});const Q=QUEST[q];toast(Q.n+' '+cnt(q)+'/'+Object.keys(Q.i).length+': '+Q.i[id]);if(perk(q)){const was=busy;busy=true;await say(lead(),'',Q.n+' complete!\n'+Q.r);busy=was}}
 async function stamp([,q,id,l,t,p,game]){await say(l,'',t);if(game){const h=await kick(l,game);if(h){S.coins+=h*4;hud()}await say(l,'',h>2?'Three for three! The whole city heard that. Here are '+h*4+' coins.':h?'That counts! Have '+h*4+' coins.':'So close! The crowd loves you anyway.')}await mark(q,id);if(p&&pow.t<120)power(p)}
 /* stop the marker in the gold: three tries */
 function kick(l,game){return new Promise(res=>{const d=$('dlg');let n=0,hits=0,pos=0,dir=1,on=true,last=performance.now(),z=55,wait=0;d.innerHTML='';d.hidden=false;d.append(face(lead()));const t=document.createElement('div');t.className='t';t.innerHTML='<strong>'+esc(game[0].toUpperCase()+game.slice(1))+'</strong><span id="km" role="status">Tap or press A when the marker is in the gold.</span><div class="bar"><i></i><u></u></div><span id="nx"></span>';d.append(t);
@@ -503,7 +505,7 @@ function choose(){mode='pick';cast();hud();$('ttl').hidden=true;const P=$('pan')
  $('gg').onclick=async()=>{const l=S.looks;S=fresh();S.looks=l;S.lead=cur;S.on=1;save();P.hidden=true;await play(true)}}
 async function play(intro){cast();mode='play';G();$('ttl').hidden=true;$('pan').hidden=true;load(S.lv);save();if(intro){busy=true;await say(null,L.n,L.in);busy=false}}
 $('start').onclick=()=>{audio();choose()};$('cont').onclick=()=>{audio();play(false)};
-$('listB').onclick=()=>{if(busy||mode!=='play')return;busy=true;const P=$('pan');P.hidden=false;const g3=L.g,ms=(room?room.out.npc:npc).filter(n=>n.id).map(n=>who(n.id).n);P.innerHTML=(g3?`<h2>Shopping list</h2>${[[g3[0][0],'For sale here for '+g3[0][1]+' coins.'],[g3[1][0],g3[1][1]],[g3[2][0],S.it[S.lv]?'You have the '+L.item[0]+'. Deliver it!':g3[2][1]]].map((q,i)=>`<div class="li"><i>${G()[i]?'Got it':'Find'}</i><span><b>${esc(q[0])}</b>${G()[i]?'':'<br>'+esc(q[1])}</span></div>`).join('')}<p style="margin-top:10px">${ms.length?'Still to find here: '+ms.join(', ')+'.':'Everyone here is with you.'}</p>`:'')+`<h2>Side quests</h2>${Object.keys(QUEST).map(q=>`<details><summary><b>${QUEST[q].n}</b> <span>${cnt(q)}/${Object.keys(QUEST[q].i).length}</span></summary><p>${perk(q)?'Done! ':'Reward: '}${QUEST[q].r}</p><ul>${Object.entries(QUEST[q].i).map(([k,v])=>`<li class="${S.st[k]?'y':''}">${esc(q==='hot'&&!S.st[k]?(k==='sy'?'Something special at the Yard':'A bottle in '+LV[+k[1]].n):v)}</li>`).join('')}</ul></details>`).join('')}<h2 style="margin-top:14px">Who leads?</h2><div class="cast" id="cg"></div><div class="foot"><button class="go" id="cl">Back to it</button></div>`;
+$('listB').onclick=()=>{if(busy||mode!=='play')return;busy=true;const P=$('pan');P.hidden=false;const g3=L.g,ms=(room?room.out.npc:npc).filter(n=>n.id).map(n=>who(n.id).n);P.innerHTML=(g3?`<h2>Shopping list</h2>${[[g3[0][0],'For sale here for '+g3[0][1]+' coins.'],[g3[1][0],g3[1][1]],[g3[2][0],S.it[S.lv]?'You have the '+L.item[0]+'. Deliver it!':g3[2][1]]].map((q,i)=>`<div class="li"><i>${G()[i]?'Got it':'Find'}</i><span><b>${esc(q[0])}</b>${G()[i]?'':'<br>'+esc(q[1])}</span></div>`).join('')}<p style="margin-top:10px">${ms.length?'Still to find here: '+ms.join(', ')+'.':'Everyone here is with you.'}</p>`:'')+`<h2>Side quests</h2>${Object.keys(QUEST).map(q=>`<details><summary><b>${QUEST[q].n}</b> <span>${cnt(q)}/${Object.keys(QUEST[q].i).length}</span></summary><p>${perk(q)?'Done! ':'Reward: '}${QUEST[q].r}</p><ul>${Object.entries(QUEST[q].i).map(([k,v])=>`<li class="${S.st[k]?'y':''}">${esc(q==='hot'&&!S.st[k]?(k==='sy'?'Something special at the Yard':'A bottle in '+LV[+k[1]].n):q==='sna'&&!S.st[k]?'A snack in '+LV[+k[1]].n+' (bring a beagle)':v)}</li>`).join('')}</ul></details>`).join('')}<h2 style="margin-top:14px">Who leads?</h2><div class="cast" id="cg"></div><div class="foot"><button class="go" id="cl">Back to it</button></div>`;
  const d=()=>castGrid($('cg'),S.lead,[S.lead,...S.party],id=>{if(id!==S.lead){S.party[S.party.indexOf(id)]=S.lead;S.lead=id;save();beep(600,.05);d()}});d();$('cl').onclick=()=>{P.hidden=true;busy=false}};
 /* ---------- input ---------- */
 const K={};let dp=[0,0];
@@ -542,7 +544,8 @@ function tick(){frame++;fx=fx.filter(p=>(p.x+=p.vx,p.y+=p.vy,p.vy+=.06,--p.t>0))
   if(y<0&&!mv&&!room){look();if(near&&near.door&&near.door.k!=='stall'&&Math.abs(near.x-me.x)<8){enter(near.door);return}}
   if(room&&me.y>9*T+5){outside();return}
   if(mv){me.w++;hist.unshift({x:me.x,y:me.y,d:me.d,fl:me.fl,w:me.w});hist.length=260}else me.w=0}else me.w=0;
- const beag=['b1','b2'].some(b=>b===S.lead||S.party.includes(b)),mag=beag||pow.k==='wine'?44:16;
+ const mag=pow.k==='wine'?44:16;
+ if(snack&&beagle()&&Math.hypot(snack.x-me.x,snack.y-me.y)<15){snack=null;[392,523,392,659].forEach((f,i)=>beep(f,.07,i*.07));mark('sna','n'+S.lv)}
  coins=coins.filter(c=>{const a=me.x-c.x,b=me.y-6-c.y,m=Math.hypot(a,b);if(m<9){S.coins+=perk('mkt')?2:1;if(c.once&&!S.st[c.once]){S.st[c.once]=1;save()}beep(988,.05);beep(1319,.09,.05);hud();return false}if(m<mag){c.x+=a/m*1.9;c.y+=b/m*1.9}return true});
  pows.forEach(p=>{if(p.on&&Math.hypot(p.x-me.x,p.y-me.y)<12){p.on=0;power(p.k);setTimeout(()=>p.on=1,30000)}});
  bugs.forEach(b=>{if(--b.t<0){b.t=40+rnd(60);const a=Math.random()*7;b.vx=Math.cos(a)*.45;b.vy=Math.sin(a)*.45;if(!b.m&&Math.hypot(me.x-b.x,me.y-b.y)<60&&!hurt){const m=Math.hypot(me.x-b.x,me.y-b.y)||1;b.vx=(me.x-b.x)/m*.6;b.vy=(me.y-b.y)/m*.6}}
@@ -581,6 +584,7 @@ function render(){g.imageSmoothingEnabled=false;if(mode==='ride'&&ride){trip();f
  coins.forEach((c,i)=>{const w=[6,4,2,4][(frame>>3)+i&3];R(g,INK,Math.round(c.x-w/2)-1,Math.round(c.y-4),w+2,8);R(g,'#ffc83d',Math.round(c.x-w/2),Math.round(c.y-3),w,6)});
  pows.forEach(p=>{if(p.on)g.drawImage(pwS(p.k),p.x-8,Math.round(p.y-16+Math.sin(frame/14)*2))});
  if(sauce){const y=Math.round(sauce.y-15+Math.sin(frame/12)*2);g.drawImage(spr('hs',12,18,c=>{R(c,'#c3202e',3,6,6,10);R(c,'#ffc83d',3,9,6,4);R(c,'#1f8a70',4,2,4,4);R(c,'#ff7a6b',4,7,1,8)}),sauce.x-6,y)}
+ if(snack&&beagle()&&Math.hypot(snack.x-me.x,snack.y-me.y)<70)g.drawImage(spr('snk',16,16,c=>{R(c,'#e8a13c',2,6,12,6);R(c,'#ffd98a',3,5,10,2);R(c,'#c3202e',3,8,10,2);R(c,'#ffc83d',5,8,2,1);R(c,'#ffc83d',9,8,2,1)}),snack.x-8,Math.round(snack.y-12+Math.sin(frame/8)*1.5));
  const E=[];L.props.forEach(p=>{if(p.k==='rap'){const q=calm?40:Math.abs((frame*.25)%130-65),x=p.x+2;R(g,'#fff3d6',x,p.y-106,1,20+q);const s=human(who('santa'),1,frame>>4&1?1:2);g.drawImage(s,x-9,Math.round(p.y-98+q))}});L.props.forEach(p=>E.push([p.y-2,()=>g.drawImage(prop(p.k),p.x,p.y-PR[p.k][3]+(p.k==='fire'?(frame>>3&1):0))]));
  npc.forEach(n=>{const l=n.id?who(n.id):n.L;E.push([n.y,()=>{body(g,l,n.x,n.y,n.d,0,me.x<n.x,n.id==='ptr');if(n.id||n.keep||n.tr&&!G()[2]){const b=Math.round(n.y-36+Math.sin(frame/10)*2);R(g,INK,n.x-4,b-1,9,11);R(g,n.id?'#ffc83d':'#fff',n.x-3,b,7,9);R(g,'#c3202e',n.x,b+2,1,3);R(g,'#c3202e',n.x,b+6,1,1)}}])});
  bugs.forEach(b=>E.push([b.y,()=>g.drawImage(bugS(b.m?1:0,frame>>3&1),Math.round(b.x-9),Math.round(b.y-15)-(b.m&&frame>>3&1))]));
@@ -588,20 +592,21 @@ function render(){g.imageSmoothingEnabled=false;if(mode==='ride'&&ride){trip();f
  if(mode==='final'){const all=[S.lead,...S.party],n=all.length;all.forEach((id,i)=>{const top=i<Math.ceil(n/2),k=top?i:i-Math.ceil(n/2),m=top?Math.ceil(n/2):Math.floor(n/2),x=L.tab[0]*T+(k-(m-1)/2)*20+(top&&k>=(m/2)?10:top?-10:0),y=(L.tab[1]+(top?-.8:2.4))*T;E.push([y,()=>body(g,who(id),x,y-(frame+i*9>>4&3?0:1),top?0:1,0,x>L.tab[0]*T,0)])})}
  else{const walk=me.w>0;[S.lead,...S.party].forEach((id,i)=>{const h=i?hist[Math.min(259,i*12)]:me;if(!i&&hurt&&hurt>>2&1)return;E.push([h.y-.1*i,()=>{let pt=0,fl=h.fl;if(id==='ptr'&&!walk&&dg&&Math.hypot(dg.x-h.x,dg.y-h.y)<150){pt=1;fl=dg.x<h.x}body(g,who(id),h.x,h.y,h.d,walk?W4[(h.w>>3)&3]:0,fl,pt);
    if((id==='ptr'||!i&&perk('uni')&&!with_('ptr'))&&dg&&Math.hypot(dg.x-h.x,dg.y-h.y)<150&&frame>>4&1){const a=Math.atan2(dg.y-h.y,dg.x-h.x);for(let k=0;k<4;k++)R(g,'#ffc83d',Math.round(h.x+Math.cos(a)*(18+k*5)),Math.round(h.y-12+Math.sin(a)*(18+k*5)),3,3)}
+   if(snack&&id===beagle()){const dx=snack.x-h.x,dy=snack.y-h.y,m=Math.hypot(dx,dy);if(m<190&&m>14)for(let k=0;k<8;k++){const t=((frame*.6+k*10)%80)+12;if(t<m){const w=Math.sin(t/7+frame/12)*3;const X=Math.round(h.x+dx/m*t-dy/m*w),Y=Math.round(h.y-7+dy/m*t+dx/m*w);R(g,'#a01a4a',X-1,Y-1,5,5);R(g,'#ff8fb0',X,Y,3,3)}}}
    if(!i&&pow.k&&frame%6===0)fx.push({x:h.x+rnd(16)-8,y:h.y-rnd(20),vx:0,vy:-.6,t:20,c:pow.k==='wine'?'#ff8fb0':pow.k==='beer'?'#fff':'#ffc83d'})}])})}
  E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
  balls.forEach(b=>{R(g,INK,Math.round(b.x)-3,Math.round(b.y)-3,7,7);R(g,perk('hot')?(frame>>2&1?'#ff9b2f':'#ffe27a'):'#fff',Math.round(b.x)-2,Math.round(b.y)-2,5,5)});
  if(L.dark){const a=mode==='final'?.3:L.dark;g.globalCompositeOperation='multiply';R(g,`rgb(${[255-a*250,255-a*225,255-a*90].map(Math.round)})`,cx,cy,W,H);g.globalCompositeOperation='color-dodge';g.globalAlpha=Math.min(.5,a*1.4);[...L.glow,mode==='final'?[L.tab[0]*T,(L.tab[1]+.5)*T,110]:[me.x,me.y-8,46]].forEach(([x,y,r])=>{if(x>cx-r&&x<cx+W+r&&y>cy-r&&y<cy+H+r)g.drawImage(GL,x-r,y-r,r*2,r*2)});g.globalAlpha=1;g.globalCompositeOperation='source-over';if(a>.3)L.bulbs.forEach(([x,y,i])=>R(g,(frame>>4)+i&3?lights[i&3]:'#fff3d6',x,y,2,2))}
  fx.forEach(p=>R(g,p.c,Math.round(p.x),Math.round(p.y),2,2));
  if(near&&mode==='play'&&!busy){const x=Math.round(near.x),y=Math.round(near.y-(near.h||12)-14+Math.sin(frame/9)*1.5);R(g,INK,x-6,y-1,13,13);R(g,'#ffc83d',x-5,y,11,11);word(g,'A',x-1,y+3,INK)}
- g.restore();if(!room)flakes();if(pow.t>0&&mode==='play'){R(g,INK,6,H-10,62,6);R(g,pow.k==='wine'?'#ff5a7a':pow.k==='beer'?'#e8a13c':'#ffc83d',7,H-9,Math.round(60*pow.t/780),4)}}
+ g.restore();if(!room)flakes();if(pow.t>0&&mode==='play'){R(g,INK,6,H-10,62,6);R(g,pow.k==='wine'?'#ff5a7a':pow.k==='beer'?'#e8a13c':'#ffc83d',7,H-9,Math.round(60*Math.min(1,pow.t/780/(perk('sna')?2:1))),4)}}
 function flakes(){snow.forEach(s=>{s[1]+=s[2];s[0]+=Math.sin((frame+s[2]*900)/40)*.2;if(s[1]>H){s[1]=-2;s[0]=Math.random()*W}R(g,'#fff',Math.round(s[0]),Math.round(s[1]),s[2]>.6?2:1,s[2]>.6?2:1)})}
 let last=0,acc=0;function loop(t){acc+=Math.min(100,t-last);last=t;while(acc>=16.6){tick();acc-=16.6}render();requestAnimationFrame(loop)}
 /* ---------- boot ---------- */
 const boot=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem('qcx2'))}catch(e){}try{if(localStorage.getItem('qcxm'))$('snd').click()}catch(e){}if(o&&o.looks)S={...fresh(),...o};cast();$('cont').hidden=!(S.on&&!S.done);if(S.done)S.done=S.on=0;song(6);hud();requestAnimationFrame(loop)};
 boot();
 /* test hook */
-window.gameDebug={get S(){return S},get L(){return L},get me(){return me},get npc(){return npc},get piles(){return piles},get mode(){return mode},get room(){return room},enter,outside,kind,get busy(){return busy},get near(){return near},get sauce(){return sauce},get bugs(){return bugs},prop,get pow(){return pow},QUEST,STOPS,CAST0,FT,perk,go,power,story,LV,load,targets,reach,hist:()=>hist,look,SG:()=>SG};
+window.gameDebug={get S(){return S},get L(){return L},get me(){return me},get npc(){return npc},get piles(){return piles},get mode(){return mode},get room(){return room},enter,outside,kind,get busy(){return busy},get near(){return near},get sauce(){return sauce},get snack(){return snack},spr,dog,human,who,get bugs(){return bugs},prop,get pow(){return pow},QUEST,STOPS,CAST0,FT,perk,go,power,story,LV,load,targets,reach,hist:()=>hist,look,SG:()=>SG};
 }
 </script>
 </body></html>
