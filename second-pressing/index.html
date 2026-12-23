@@ -43,7 +43,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #card,#card *{touch-action:pan-y}
 [hidden]{display:none!important}
 </style>
-<header><h1>Second Pressing</h1><button id="new">New game</button><button id="mute" aria-pressed="false">Sound on</button></header>
+<header><h1>Second Pressing</h1><button id="new">New game</button><button id="mute" aria-pressed="false">Mute</button></header>
 <main>
 <div id="padL" class="side"></div>
 <div id="fit"><div id="scr">
@@ -124,7 +124,9 @@ const R=(g,c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(a|0,b|0,w,h)};
 
 /* ---------- sound ---------- */
 let ac,master,noise,muted=false;const players=[];
-function audio(){
+/* iPhones silence web audio when the ring switch is on silent, unless the page says it is playing media. While muted, give that back. */
+const session=()=>{try{if(navigator.audioSession)navigator.audioSession.type=muted?'auto':'playback'}catch{}};
+function audio(){session();
  if(ac){ac.resume();return}
  const K=window.AudioContext||window.webkitAudioContext;if(!K)return;
  ac=new K();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);
@@ -436,9 +438,9 @@ document.addEventListener('touchstart',e=>{if(!e.target.closest?.('header button
 /* If the page ever does end up zoomed, put it back. */
 window.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale<1.02)return;const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1';setTimeout(()=>{m.content=c;scrollTo(0,0)},60)});
 /* iOS only unlocks sound on a finished tap */
-addEventListener('pointerup',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()});
+for(const t of['pointerup','touchend','click'])addEventListener(t,()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('main'))e.preventDefault()});
-$('mute').onclick=e=>{muted=!muted;if(ac)master.gain.value=muted?0:.5;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted);e.currentTarget.blur()};
+$('mute').onclick=e=>{muted=!muted;audio();if(ac)master.gain.value=muted?0:.5;$('mute').textContent=muted?'Unmute':'Mute';$('mute').setAttribute('aria-pressed',muted);e.currentTarget.blur()};
 $('new').onclick=e=>{const b=e.currentTarget;b.blur();if(!armed&&S.got.length){b.textContent='Start over?';armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);return}
  clearTimeout(armed);armed=0;b.textContent='New game';audio();deck.stop();party=[];load(fresh());save();mode='intro';lock=true;walk.level(.4)};
 addEventListener('pagehide',()=>{if(S)save()});

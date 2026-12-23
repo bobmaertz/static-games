@@ -191,6 +191,36 @@ test('real touches work: tap the screen, the card, the buttons and the pad', asy
   await page.tap('#a');
   expect(await mode(page)).toBe('walk');
   await page.tap('#mute');
-  await expect(page.locator('#mute')).toHaveText('Sound off');
+  await expect(page.locator('#mute')).toHaveText('Unmute');
+  await page.context().close();
+});
+
+test('one tap starts real sound, even with an iPhone on silent, and Mute stops it', async ({ browser }) => {
+  const page = await (await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 720 } })).newPage();
+  await page.addInitScript(() => {
+    // Stand in for iOS's audio session, and listen in on whatever reaches the speakers.
+    Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' }, configurable: true });
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to instanceof AudioDestinationNode) {
+        const ear = this.context.createAnalyser(), data = new Float32Array(ear.fftSize);
+        connect.call(this, ear);
+        window.loud = () => { ear.getFloatTimeDomainData(data); return Math.max(...data.map(Math.abs)); };
+      }
+      return connect.call(this, to, ...rest);
+    };
+  });
+  await boot(page);
+  await page.tap('#a');
+  expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
+  await page.tap('#a');
+  // Stand outside the first record shop, where its music leaks through the door.
+  await page.evaluate(() => { const D = gameDebug, h = D.houses.find((q) => q.shop >= 0); D.me.x = h.x * 16 + 24; D.me.y = h.y * 16 + 62; });
+  await expect.poll(() => page.evaluate(() => loud())).toBeGreaterThan(0.02);
+  await page.tap('#mute');
+  await expect.poll(() => page.evaluate(() => loud())).toBe(0);
+  expect(await page.evaluate(() => navigator.audioSession.type)).toBe('auto');
+  await page.tap('#mute');
+  await expect.poll(() => page.evaluate(() => loud())).toBeGreaterThan(0.02);
   await page.context().close();
 });
