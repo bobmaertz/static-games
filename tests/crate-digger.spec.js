@@ -53,9 +53,9 @@ test('walks with the keyboard and the pad', async ({ page }) => {
   await page.mouse.up();
 });
 
-test('all six records can be found, Bob had each one first, and progress is saved', async ({ page }) => {
+test('all six records can be found, the brother had each one first, and progress is saved', async ({ page }) => {
   test.setTimeout(90_000);
-  await boot(page, '#Sam');
+  await boot(page, '#Sam+Alex');
   await expect(page.locator('#msg')).toContainText('Sam, the town');
   await page.keyboard.press('z');
   for (let n = 0; n < 6; n++) {
@@ -70,12 +70,20 @@ test('all six records can be found, Bob had each one first, and progress is save
     await page.keyboard.press('z');
     await expect(page.locator('#msg')).toContainText('Sam found');
     await page.keyboard.press('z');
-    await expect(page.locator('#msg')).toContainText('Bob, your better brother in every way, found it first.');
+    await expect(page.locator('#msg')).toContainText('Alex, your better brother in every way, found it first.');
     await page.keyboard.press('z');
   }
   expect(await mode(page)).toBe('end');
   await boot(page);
   await expect(page.locator('#msg')).toContainText('Welcome back. 6 of 6');
+});
+
+test('with no names in the link, the rival stays anonymous', async ({ page }) => {
+  await boot(page);
+  await expect(page.locator('#msg')).toContainText('The town has gone silent');
+  await page.keyboard.press('z');
+  await page.keyboard.press('x');
+  await expect(page.locator('#msg')).toContainText("Your rival's is not.");
 });
 
 test('a name in the link is shown only as plain text', async ({ page }) => {

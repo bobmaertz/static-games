@@ -88,13 +88,13 @@ const FAKE=[['Gravel Hymns','Duane Dust'],['Moth Disco','Lamp Lamp Lamp'],['Tax 
 const CLERK=['I had this one in my head all week.','A fella came in humming this. Never came back.','My mother cleaned the house to this.','It is in the crate. I just cannot say where.','I filed it under F. For "find it yourself".','You look like you have ears. Prove it.'];
 const HOUSE=['"No records here. Just a very loud fridge."','A dog answers. It has no leads.','"We only own a kazoo."','"Is this about the bins?"','Nobody home. The doormat says GO AWAY, politely.','"I sold my collection in 1994. I think about it daily."','"Wrong door. Right attitude."','A parrot repeats a hi-hat. Close, but no.','"Vinyl? This is a dentist."','"We are a streaming household." The door closes.'];
 
-/* The player's name comes only from the link, as in /crate-digger/#Sam, so no name is kept in this public file. */
-let N='';const readName=()=>{try{N=decodeURIComponent(location.hash.slice(1)).replace(/[^\p{L}\p{M} '-]/gu,'').trim().slice(0,16)}catch{N=''}};readName();addEventListener('hashchange',readName);
-const BOB=[
+/* Names come only from the link: /crate-digger/#Sam names the player, /crate-digger/#Sam+Alex also names the brother who got there first. None are kept in this public file. */
+let N='',O='';const readNames=()=>{let a=[];try{a=location.hash.slice(1).split('+').map(q=>decodeURIComponent(q).replace(/[^\p{L}\p{M} '-]/gu,'').trim().slice(0,16))}catch{}N=a[0]||'';O=a[1]||''};readNames();addEventListener('hashchange',readNames);
+const GLOAT=[
  'I bought this one before you could reach the counter.',
  'Mine is a first pressing. So is yours, because it is mine.',
  'I left it in that crate for you. As a treat.',
- 'Lovely hustle, though. Mom will be proud of the effort.',
+ 'Lovely hustle, though. Full marks for the effort.',
  'Fingerprints on the edges only, please.',
  'That is all six. I had them alphabetised by Tuesday.'];
 
@@ -190,7 +190,7 @@ function person(X,Y,d,f,o){X=Math.round(X)-8;Y=Math.round(Y)-20;const s=f?[1,0]:
  if(d===2){b(o.hair,8,3,5,5);b('#221626',5,6,1,2)}
  if(d===3){b(o.hair,3,3,5,5);b('#221626',10,6,1,2)}
  if(o.me){b('#ffc93c',4,0,8,1);if(d!==3)b('#ffc93c',2,4,2,4);if(d!==2)b('#ffc93c',12,4,2,4);b('#fff0d2',5,12,3,3)}}
-const BOBS={top:'#2d6fd0',hair:'#6b4226',skin:'#e0a878',leg:'#3a3142'};
+const RIVAL={top:'#2d6fd0',hair:'#6b4226',skin:'#e0a878',leg:'#3a3142'};
 const big=(X,Y,k,o,f=0)=>{x.save();x.translate(X,Y);x.scale(k,k);person(0,0,0,f,o);x.restore()};
 const crown=(X,Y,k)=>{for(const[a,b,w,h]of[[0,4,10,3],[0,1,2,3],[4,0,2,4],[8,1,2,3]])R(x,'#ffc93c',X+a*k,Y+b*k,w*k,h*k);R(x,'#e2483a',X+4*k,Y+4*k,2*k,2*k)};
 const ME={top:'#e2483a',hair:'#2a1230',skin:'#e0a878',me:1};
@@ -248,8 +248,8 @@ function openBag(){sfx([67,71]);mode='bag';bag=S.spin>=0?S.got.indexOf(S.spin):0
 function press(k){audio();
  if(mode==='title'){if(k!=='a')return;sfx([60,67,72]);mode='walk';lock=true;walk.level(.4);if(S.spin>=0)walk.play(TR[S.spin]);return}
  if(mode==='talk'){if(k==='a'||k==='b'){mode='walk';lock=true;talk=null}return}
- if(mode==='got'){if(k==='a'||k==='b'){mode='bob';sfx([55,58,62,67,70],'sawtooth',.08)}return}
- if(mode==='bob'){if(k==='a'||k==='b'){if(S.got.length===6&&!S.done){S.done=1;save();mode='end'}else leave()}return}
+ if(mode==='got'){if(k==='a'||k==='b'){mode='rival';sfx([55,58,62,67,70],'sawtooth',.08)}return}
+ if(mode==='rival'){if(k==='a'||k==='b'){if(S.got.length===6&&!S.done){S.done=1;save();mode='end'}else leave()}return}
  if(mode==='end'){if(k==='a'||k==='b')leave();return}
  if(mode==='bag'){const n=S.got.length;if(k==='b'||(k==='a'&&!n)){leave();return}
   if(n&&(k==='left'||k==='right')){bag=(bag+(k==='left'?n-1:1))%n;S.spin=S.got[bag];deck.play(TR[S.spin]);save()}
@@ -296,13 +296,13 @@ function strip(Y,ph,c,on){R(x,'#fff0d2',24,Y,144,34);for(let q=1;q<5;q++)R(x,'#d
  [...ph].forEach((ch,i)=>{if(ch<'0')return;let h=1;while(ph[i+h]==='-')h++;R(x,on>=i&&on<i+h?'#e2483a':c,28+i*8.5,Y+28-val(ch)*2,h*8.5-2,4)})}
 function draw(){
  const spin=still?0:time*3.4;
- $('hud').hidden=mode==='title'||mode==='crate'||mode==='got'||mode==='bob'||mode==='end';$('place').hidden=!(mode==='walk'&&placeT>0);
+ $('hud').hidden=mode==='title'||mode==='crate'||mode==='got'||mode==='rival'||mode==='end';$('place').hidden=!(mode==='walk'&&placeT>0);
  if(mode==='title'){
   R(x,'#ffb347',0,0,W,H);R(x,'#ff8a4a',0,60,W,60);R(x,'#e2583f',0,96,W,60);
   platter(96,74,52,TR[1].pal,spin);
   const hs=[[0,36],[24,52],[46,30],[122,44],[144,58],[168,34]];hs.forEach(([a,h],i)=>{R(x,'#5a2350',a,150-h,26,h);for(let q=0;q<h-10;q+=10)for(const w of[5,15])R(x,(q+i*7+w)%3?'#ffd86b':'#3d1638',a+w,150-h+5+q,5,5)});
   R(x,'#2a1230',0,146,W,30);person(96,150,0,0,ME);
-  say(S.got.length?`Welcome back${N?', '+N:''}. ${S.got.length} of 6 records borrowed from Bob.\nPress A to keep digging.`:(N?N+', the':'The')+' town has gone silent. Six record shops still play behind unmarked doors. Surely you will be first to find them.\nPress A to start.');return}
+  say(S.got.length?`Welcome back${N?', '+N:''}. ${S.got.length} of 6 records borrowed${O?' from '+O:''}.\nPress A to keep digging.`:(N?N+', the':'The')+' town has gone silent. Six record shops still play behind unmarked doors. Surely you will be first to find them.\nPress A to start.');return}
  if(mode==='walk'||mode==='talk'){drawTown();$('cnt').textContent=`Borrowed ${S.got.length}/6`;const s=Math.ceil((S.sig||0)*5);[...$('sig').children].forEach((e,i)=>e.className=i<s?'on':'');
   $('place').textContent=AREA[Math.max(0,curArea)].n;
   say(mode==='talk'?talk:!S.got.length&&time<14?'Follow the music. Walk up into a door to knock. A talks, B opens your record bag.':'A talks or knocks, B opens your record bag.');return}
@@ -314,7 +314,7 @@ function draw(){
   R(x,'#8a5a34',28,84,136,20);R(x,'#a8733f',28,84,136,3);R(x,'#5e3a20',28,94,136,1);
   if(r)strip(108,r.ph,'#1f7f8c',hum?-1:p);
   say((c.why?c.why+'\n':r?`${r.t}, ${r.by}\n`:'')+(r?'A take it, B hear the hum, down leaves':'Left and right flip records. Find the tune on top.'));return}
- if(mode==='bag'&&!S.got.length){R(x,'#5b2a3a',0,0,W,H);R(x,'#8a5a34',46,50,100,60);R(x,'#a8733f',46,50,100,5);R(x,'#3d1a28',52,58,88,30);$('cnt').textContent='Record bag';say('Your bag is empty'+(N?', '+N:'')+'. Bob\'s is not.');return}
+ if(mode==='bag'&&!S.got.length){R(x,'#5b2a3a',0,0,W,H);R(x,'#8a5a34',46,50,100,60);R(x,'#a8733f',46,50,100,5);R(x,'#3d1a28',52,58,88,30);$('cnt').textContent='Record bag';say('Your bag is empty'+(N?', '+N:'')+'. '+(O?O+'\'s':'Your rival\'s')+' is not.');return}
  if(mode==='bag'||mode==='got'){const q=mode==='got'?crate.q:S.spin,t=TR[q],on=deck.pos();
   R(x,t.pal[0],0,0,W,H);R(x,'#00000030',0,0,W,H);R(x,'#c8553d',10,20,172,100);R(x,'#e2705a',10,20,172,4);R(x,'#8f3327',10,116,172,4);
   platter(66,70,44,t.pal,ac&&deck.tr?spin:0);
@@ -323,14 +323,14 @@ function draw(){
   const full=t.A+t.A+t.B+t.A;for(let i=0;i<6;i++){const n=full[(on|0)%full.length],h=on>=0?(4+((val(n>='0'?n:'3')*5+i*7+(on*2|0)*3)%24)):3;R(x,'#2a1230',134+i*7,108-h,5,h)}
   $('cnt').textContent=`Record ${S.got.indexOf(q)+1} of ${S.got.length}`;
   if(mode==='bag')S.got.forEach((g,i)=>{R(x,g===q?'#ffc93c':'#2a1230',14+i*10,124,8,5)});
-  say(mode==='got'?`${N||'You'} found "${t.t}" by ${t.by}!\nNobody has ever found it before! Press A.`:`${t.t}, ${t.by}. On loan from Bob.\nLeft and right change record, A walks on`);return}
- if(mode==='bob'){const q=crate.q,n=S.got.length;R(x,'#ffc93c',0,0,W,H);x.fillStyle='#ffdc7a';for(let i=0;i<12;i++){const a=i*Math.PI/6+spin*.06;x.beginPath();x.moveTo(66,84);x.lineTo(66+260*Math.cos(a),84+260*Math.sin(a));x.lineTo(66+260*Math.cos(a+.26),84+260*Math.sin(a+.26));x.fill()}
+  say(mode==='got'?`${N||'You'} found "${t.t}" by ${t.by}!\nNobody has ever found it before! Press A.`:`${t.t}, ${t.by}. On loan from ${O||'your rival'}.\nLeft and right change record, A walks on`);return}
+ if(mode==='rival'){const q=crate.q,n=S.got.length;R(x,'#ffc93c',0,0,W,H);x.fillStyle='#ffdc7a';for(let i=0;i<12;i++){const a=i*Math.PI/6+spin*.06;x.beginPath();x.moveTo(66,84);x.lineTo(66+260*Math.cos(a),84+260*Math.sin(a));x.lineTo(66+260*Math.cos(a+.26),84+260*Math.sin(a+.26));x.fill()}
   R(x,'#5b2a3a',0,148,W,28);R(x,'#8a4b2c',18,138,96,12);R(x,'#b06a3c',18,138,96,3);
-  big(66,132,5,BOBS,0);crown(46,14,4);
-  sleeve(122,40,54,q,TR[q].pal);x.save();x.translate(149,74);x.rotate(-.22);R(x,'#fff0d2',-27,-9,54,18);x.strokeStyle='#e2483a';x.lineWidth=2;x.strokeRect(-25,-7,50,14);x.fillStyle='#e2483a';x.font='bold 11px monospace';x.textAlign='center';x.fillText("BOB'S",0,4);x.restore();
+  big(66,132,5,RIVAL,0);crown(46,14,4);
+  sleeve(122,40,54,q,TR[q].pal);x.save();x.translate(149,74);x.rotate(-.22);R(x,'#fff0d2',-27,-9,54,18);x.strokeStyle='#e2483a';x.lineWidth=2;x.strokeRect(-25,-7,50,14);x.fillStyle='#e2483a';x.font='bold 11px monospace';x.textAlign='center';x.fillText(O?O.toUpperCase()+"'S":'MINE',0,4,46);x.restore();
   person(150,170,1,0,ME);
-  say(`Bob, your better brother in every way, found it first. You may borrow it from his collection.\n"${BOB[n-1]}"`);return}
- if(mode==='end'){R(x,'#ffb347',0,0,W,H);for(let i=0;i<6;i++)sleeve(12+i%3*58,6+(i/3|0)*58,52,i,TR[i].pal);say((N||'You')+' found all six records! Second.\nBob\'s collection is complete, and due back Sunday. A to stroll, New town to lose again.')}}
+  say(`${O?O+', your better brother in every way,':'Your rival, better than you in every way,'} found it first. You may borrow it from ${O?'his':'their'} collection.\n"${GLOAT[n-1]}"`);return}
+ if(mode==='end'){R(x,'#ffb347',0,0,W,H);for(let i=0;i<6;i++)sleeve(12+i%3*58,6+(i/3|0)*58,52,i,TR[i].pal);say((N||'You')+' found all six records! Second.\n'+(O?O+'\'s':'Your rival\'s')+' collection is complete, and due back Sunday. A to stroll, New town to lose again.')}}
 
 /* ---------- input ---------- */
 const hold=(k,on)=>{if(on){if(held[k])return;held[k]=1;if(V[k])last.push(k);press(k)}else{held[k]=0;last=last.filter(q=>q!==k)}};
@@ -343,7 +343,7 @@ pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(
 pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))aim(e)});
 for(const n of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,()=>{if(pd)hold(pd,0);pd=null});
 for(const k of['a','b']){const el=$(k);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('dn');hold(k,1)});for(const n of['pointerup','pointercancel','pointerleave'])el.addEventListener(n,()=>{el.classList.remove('dn');hold(k,0)})}
-$('scr').addEventListener('click',()=>{if(['title','talk','got','bob','end'].includes(mode))press('a')});
+$('scr').addEventListener('click',()=>{if(['title','talk','got','rival','end'].includes(mode))press('a')});
 /* iOS only unlocks sound on a finished tap */
 addEventListener('pointerup',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('main'))e.preventDefault()});
