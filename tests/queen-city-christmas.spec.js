@@ -5,10 +5,10 @@ const boot = async (page) => {
   await page.goto('/queen-city-christmas/');
   await page.waitForFunction(() => window.gameDebug && gameDebug.mode === 'title');
 };
-const start = async (page, hero = 0) => {
+const start = async (page, hero = 'The Card Shark') => {
   await boot(page);
   await page.click('#start');
-  await page.locator('#cg button').nth(hero).click();
+  await page.locator('#cg button').filter({ hasText: new RegExp(`^${hero}$`) }).click();
   await page.click('#gg');
   await settle(page);
 };
@@ -83,7 +83,7 @@ test('every place is reachable and the city data is consistent', async ({ page }
 });
 
 test('walks, throws snowballs, and lets Santa lead', async ({ page }) => {
-  await start(page, 5);
+  await start(page, 'Santa');
   expect(await page.evaluate(() => gameDebug.S.lead)).toBe('santa');
   const x = () => page.evaluate(() => gameDebug.me.x);
   const a = await x();
@@ -230,7 +230,7 @@ test('everyone facing left is an exact mirror of facing right', async ({ page })
     const D = gameDebug, out = [];
     const px = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return (x, y) => [0, 1, 2, 3].map((k) => d[(y * c.width + x) * 4 + k]) + ''; };
     for (const c of D.CAST0) for (const f of [0, 1]) {
-      const isDog = 'dp'.includes(c.k), r = isDog ? D.dog(c, 0, f, 0) : D.human(c, 3, f), l = isDog ? D.dog(c, 1, f, 0) : D.human(c, 2, f), R = px(r), L = px(l);
+      const isDog = 'dpq'.includes(c.k), r = isDog ? D.dog(c, 0, f, 0) : D.human(c, 3, f), l = isDog ? D.dog(c, 1, f, 0) : D.human(c, 2, f), R = px(r), L = px(l);
       let bad = 0;
       for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) if (R(x, y) !== L(r.width - 1 - x, y)) bad++;
       if (bad) out.push(`${c.n}: ${bad} pixels`);
@@ -256,4 +256,50 @@ test('two thumbs or a double tap never zoom the page', async ({ page }) => {
   // A tap that misses the buttons is swallowed; taps on menus still work normally.
   const swallowed = await page.evaluate(() => ['#pad', '#stage', '#bA', '#cl', '#listB'].map((q) => !document.querySelector(q).dispatchEvent(new Event('touchstart', { bubbles: true, cancelable: true }))));
   expect(swallowed).toEqual([true, true, true, false, false]);
+});
+
+test('every player has a power, and the powers work', async ({ page }) => {
+  await start(page, 'The Flying Pig');
+  const r = await page.evaluate(async () => {
+    const D = gameDebug, out = {}, wait = (ms) => new Promise((f) => setTimeout(f, ms));
+    const key = (t, k) => dispatchEvent(new KeyboardEvent(t, { key: k }));
+    out.powers = D.CAST0.filter((c) => !c.pw).map((c) => c.id);
+    D.S.party = D.CAST0.map((c) => c.id).filter((i) => i !== 'pig');
+    const run = async (id, x, y, k, ms = 500) => { D.takeLead(id); D.load(D.S.lv); D.bugs.length = 0; D.me.x = x; D.me.y = y; key('keydown', k); await wait(ms); key('keyup', k); return Math.hypot(D.me.x - x, D.me.y - y); };
+
+    // The pig crosses the river at The Banks. Nobody else can, and swapping leaders in mid-air lands safely.
+    D.S.lv = 1; D.load(1);
+    await run('pig', 200, 24.5 * 16, 'ArrowDown', 700);
+    out.pigOverWater = D.hit(D.me.x, D.me.y);
+    D.takeLead('green');
+    out.landed = !D.hit(D.me.x, D.me.y);
+    await run('green', 200, 24.5 * 16, 'ArrowDown', 700);
+    out.othersStayDry = !D.hit(D.me.x, D.me.y);
+
+    const thrown = async (id) => { D.takeLead(id); D.balls.length = 0; await wait(700); key('keydown', 'x'); return D.balls.length; };
+    out.nut = await thrown('nut'); out.kid = await thrown('kid'); out.plain = await thrown('green');
+
+    D.takeLead('hippo'); D.load(1); D.S.coins = 9; const merry = D.S.merry;
+    Object.assign(D.bugs[0], { x: D.me.x, y: D.me.y, m: 0 }); await wait(120);
+    out.hippo = D.S.merry > merry && D.S.coins >= 9;
+
+    // The humbug heads for anyone but the Sled Baby.
+    const chased = async (id) => { D.takeLead(id); D.load(1); const b = D.bugs[0]; let n = 0; for (let i = 0; i < 6; i++) { Object.assign(b, { x: D.me.x + 40, y: D.me.y, m: 0, t: 0, vx: 0, vy: 0 }); await wait(50); if (Math.abs(b.vx + 0.6) < 0.01 && Math.abs(b.vy) < 0.05) n++; } return n; };
+    out.babyLeftAlone = (await chased('baby')) < 2 && (await chased('green')) > 4;
+
+    // Coins far out of anyone else's reach come to the Cheese Coney.
+    const pulled = async (id) => { D.takeLead(id); D.load(1); const c = D.coins[0]; Object.assign(c, { x: D.me.x + 60, y: D.me.y }); await wait(150); return c.x < D.me.x + 58; };
+    out.coney = [await pulled('coney'), await pulled('green')];
+    return out;
+  });
+  expect(r).toEqual({ powers: [], pigOverWater: true, landed: true, othersStayDry: true, nut: 4, kid: 3, plain: 1, hippo: true, babyLeftAlone: true, coney: [true, false] });
+});
+
+test('a game saved with the old cast still opens', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => localStorage.setItem('qcx2', JSON.stringify({ lv: 2, max: 2, lead: 'blue', coins: 7, g: {}, it: {}, st: {}, party: ['ptr', 'red', 'b1', 'b2'], bag: [], story: [], looks: { blue: { h: '#fff' } }, on: 1, done: 0, merry: 0 })));
+  await page.reload();
+  await page.click('#cont');
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => [gameDebug.S.lead, gameDebug.S.party, gameDebug.S.coins >= 7, gameDebug.S.lv])).toEqual(['pig', ['ptr', 'nut', 'b1', 'b2'], true, 2]);
 });
